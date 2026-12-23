@@ -55,6 +55,7 @@ export default function App() {
   const [selectedUniversity, setSelectedUniversity] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
 
   const defaultFilters = {
     maxPrice: 50000,
@@ -191,6 +192,17 @@ export default function App() {
       return true;
     });
   }, [listings, selectedUniversity, searchQuery, quickFilter, filters]);
+
+  // Sort the filtered results (copy first, so state is never mutated)
+  const sortedListings = useMemo(() => {
+    const compare = {
+      priceLow: (a, b) => a.monthlyRent - b.monthlyRent,
+      priceHigh: (a, b) => b.monthlyRent - a.monthlyRent,
+      nearest: (a, b) => a.distanceKm - b.distanceKm,
+      rating: (a, b) => (b.rating || 0) - (a.rating || 0)
+    }[sortBy];
+    return compare ? [...filteredListings].sort(compare) : filteredListings;
+  }, [filteredListings, sortBy]);
 
   // Actions
   const handleToggleSave = (id) => {
@@ -427,6 +439,19 @@ export default function App() {
                       </p>
                     </div>
 
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      aria-label="Sort accommodations"
+                      className="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 cursor-pointer"
+                    >
+                      <option value="default">Sort: Default</option>
+                      <option value="priceLow">Rent: Low to High</option>
+                      <option value="priceHigh">Rent: High to Low</option>
+                      <option value="nearest">Nearest to Campus</option>
+                      <option value="rating">Highest Rated</option>
+                    </select>
+
                     {userRole === 'student' && compareIds.length > 0 && (
                       <button
                         onClick={() => setIsCompareModalOpen(true)}
@@ -462,7 +487,7 @@ export default function App() {
                     </div>
                   ) : (
                     <div className="listings-grid">
-                      {filteredListings.map((listing) => (
+                      {sortedListings.map((listing) => (
                         <ListingCard
                           key={listing.id}
                           listing={listing}
