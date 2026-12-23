@@ -198,6 +198,7 @@ export default function App() {
     const compare = {
       priceLow: (a, b) => a.monthlyRent - b.monthlyRent,
       priceHigh: (a, b) => b.monthlyRent - a.monthlyRent,
+      depositLow: (a, b) => (a.securityDeposit || 0) - (b.securityDeposit || 0),
       nearest: (a, b) => a.distanceKm - b.distanceKm,
       rating: (a, b) => (b.rating || 0) - (a.rating || 0)
     }[sortBy];
@@ -448,6 +449,7 @@ export default function App() {
                       <option value="default">Sort: Default</option>
                       <option value="priceLow">Rent: Low to High</option>
                       <option value="priceHigh">Rent: High to Low</option>
+                      <option value="depositLow">Lowest Deposit</option>
                       <option value="nearest">Nearest to Campus</option>
                       <option value="rating">Highest Rated</option>
                     </select>
